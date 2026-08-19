@@ -43,6 +43,11 @@ chrome.runtime.onInstalled.addListener(function() {
         contexts: ["selection"]}
     );
     chrome.contextMenus.create({
+        id: contextMenuId + "Ask",
+        title: "Send to Trello (select board and list)",
+        contexts: ["page", "frame", "link", "editable", "video", "audio", "image", "selection"]}
+    );
+    chrome.contextMenus.create({
         id: contextMenuId + "Image",
         title: "Send image to Trello",
         contexts: ["image"]}
@@ -69,6 +74,26 @@ chrome.contextMenus.onClicked.addListener(function(info, tab) {
             info.selectionText = selection;
             oneClickSendToTrello(tab, info, false);
         });
+    } else if (info.menuItemId == contextMenuId + "Ask") {
+        var withLink = true;
+        var startAsk = function() {
+            var payload = {
+                tab: {id: tab.id, index: tab.index, url: tab.url, title: tab.title},
+                info: info,
+                withLink: withLink
+            };
+            chrome.storage.local.set({askSave: payload}, function() {
+                chrome.tabs.create({url: chrome.runtime.getURL('select.html')});
+            });
+        };
+        if (info.mediaType === 'selection') {
+            getSelectionInfo(info, tab, function(selection) {
+                info.selectionText = selection;
+                startAsk();
+            });
+        } else {
+            startAsk();
+        }
     } else if (info.menuItemId.startsWith(contextMenuId)) {
         oneClickSendToTrello(tab, info);
     }

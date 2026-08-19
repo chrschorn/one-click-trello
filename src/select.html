@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Select Trello Board and List</title>
+    <style>
+      body { font-family: sans-serif; margin: 2rem; max-width: 32rem; }
+      .field { margin-bottom: 1rem; }
+      select { margin-top: 0.25rem; }
+    </style>
+    <script type="module" src="/js/select.js"></script>
+  </head>
+  <body>
+    <h1>Send to Trello</h1>
+    <p>Select the board and list for this card. Your saved defaults are not changed.</p>
+    <div class="field">
+      <label for="boardSelect">Board</label>
+      <select id="boardSelect" disabled>
+        <option>Loading...</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="listSelect">List</label>
+      <select id="listSelect" disabled>
+        <option>Select a board first</option>
+      </select>
+    </div>
+    <div class="field">
+      <button id="sendButton" disabled>Send</button>
+      <button id="cancelButton">Cancel</button>
+    </div>
+  </body>
+</html>
