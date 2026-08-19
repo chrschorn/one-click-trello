@@ -11,7 +11,7 @@ export async function oneClickSendToTrello(tab, contextInfo, withLink=true) {
 
     const options = await storage.loadOptions();
 
-    if (!options.boardId || !options.listId) {
+    if ((!options.boardId || !options.listId) && !(contextInfo && contextInfo.target && contextInfo.target.listId)) {
         // for some reason, boardId and listId was not set -> options page
         chrome.runtime.openOptionsPage();
         return;
@@ -20,7 +20,7 @@ export async function oneClickSendToTrello(tab, contextInfo, withLink=true) {
     var newCard = {
         name: tab.title,
         urlSource: tab.url,
-        idList: options.listId,
+        idList: (contextInfo && contextInfo.target && contextInfo.target.listId) || options.listId,
         pos: options.listPosition
     };
 
@@ -59,7 +59,7 @@ export async function oneClickSendToTrello(tab, contextInfo, withLink=true) {
         chrome.tabs.remove(tab.id, function(){});
     }
 
-    card.then(function(card) {
+    return card.then(function(card) {
         // success
         if (contextInfo && contextInfo.mediaType === 'image') {
             if (contextInfo.srcUrl.startsWith("http://") || contextInfo.srcUrl.startsWith("https://")) {
